@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0D0D14">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="健身打卡">
+    <title>健身打卡 · Fitness Tracker</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6B35;
+            --secondary: #FF8C42;
+            --accent: #FFD166;
+            --success: #06D6A0;
+            --bg-dark: #0D0D14;
+            --bg-card: rgba(22, 33, 62, 0.6);
+            --text: #F0F0F0;
+            --text-muted: #7A8599;
+            --gradient-fire: linear-gradient(135deg, #FF6B35 0%, #FF8C42 50%, #FFD166 100%);
+            --gradient-success: linear-gradient(135deg, #06D6A0 0%, #00F5D4 100%);
+            --shadow-glow: 0 0 40px rgba(255, 107, 53, 0.25);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(255, 107, 53, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(6, 214, 160, 0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(255, 209, 102, 0.03) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: slideDown 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .header h1 {
+            font-size: 3.2rem;
+            font-weight: 900;
+            background: var(--gradient-fire);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -1px;
+            margin-bottom: 12px;
+        }
+
+        .header .subtitle {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1rem;
+            color: var(--text-muted);
+            letter-spacing: 4px;
+        }
+
+        .time-display {
+            text-align: center;
+            margin-bottom: 35px;
+            animation: fadeInUp 0.8s ease-out 0.15s both;
+        }
+
+        .time-display .date {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .time-display .time {
+            font-size: 2.8rem;
+            font-weight: 200;
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.7) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+        }
+
+        .time-display .time .seconds {
+            font-size: 1.5rem;
+            opacity: 0.6;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 35px;
+            animation: fadeInUp 0.8s ease-out 0.25s both;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 24px 16px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 107, 53, 0.5), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(255, 107, 53, 0.3);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .stat-card:hover::before { opacity: 1; }
+
+        .stat-card .value {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: var(--gradient-fire);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+        }
+
+        .stat-card .label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        .calendar-section {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 28px;
+            padding: 28px;
+            margin-bottom: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            animation: fadeInUp 0.8s ease-out 0.35s both;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .calendar-header h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--text);
+            font-family: 'Noto Serif SC', serif;
+        }
+
+        .month-nav { display: flex; gap: 8px; }
+
+        .month-nav button {
+            background: rgba(255, 107, 53, 0.1);
+            border: 1px solid rgba(255, 107, 53, 0.25);
+            color: var(--primary);
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .month-nav button:hover {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.08);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+
+        .calendar-weekday {
+            text-align: center;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            padding: 8px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .calendar-day:hover:not(.empty):not(.checked) {
+            background: rgba(255, 107, 53, 0.15);
+            transform: scale(1.15);
+        }
+
+        .calendar-day.today {
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .calendar-day.checked {
+            background: var(--gradient-fire);
+            color: white;
+            font-weight: 700;
+            animation: checkPop 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 20px rgba(255, 107, 53, 0.4);
+        }
+
+        .calendar-day.checked::after {
+            content: '🔥';
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            font-size: 0.85rem;
+            animation: flameFloat 1.5s ease-in-out infinite;
+        }
+
+        .calendar-day.other-month { color: rgba(255, 255, 255, 0.2); }
+        .calendar-day.empty { cursor: default; }
+
+        .checkin-section {
+            text-align: center;
+            margin-bottom: 35px;
+            animation: fadeInUp 0.8s ease-out 0.45s both;
+        }
+
+        .checkin-btn {
+            background: var(--gradient-fire);
+            border: none;
+            color: white;
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.25rem;
+            font-weight: 600;
+            padding: 20px 60px;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 10px 40px rgba(255, 107, 53, 0.35);
+            letter-spacing: 3px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .checkin-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .checkin-btn:hover::before { left: 100%; }
+
+        .checkin-btn:hover {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 15px 50px rgba(255, 107, 53, 0.45);
+        }
+
+        .checkin-btn:active { transform: translateY(0) scale(0.98); }
+
+        .checkin-btn.checked-today {
+            background: var(--gradient-success);
+            cursor: default;
+            box-shadow: 0 10px 40px rgba(6, 214, 160, 0.35);
+        }
+
+        .checkin-btn.checked-today:hover { transform: none; }
+
+        .weekly-stats {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 28px;
+            padding: 28px;
+            border: 1px solid rgba(6, 214, 160, 0.15);
+            animation: fadeInUp 0.8s ease-out 0.55s both;
+        }
+
+        .weekly-stats h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Noto Serif SC', serif;
+        }
+
+        .weekly-stats h3 .en {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.75rem;
+            color: var(--success);
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .week-progress {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .day-progress {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .day-progress .bar-container {
+            width: 100%;
+            height: 90px;
+            background: rgba(6, 214, 160, 0.08);
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .day-progress .bar-fill {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            background: var(--gradient-success);
+            border-radius: 12px;
+            transition: height 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .day-progress .day-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+        }
+
+        .day-progress.active .day-label { color: var(--success); }
+
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .summary-item {
+            text-align: center;
+            padding: 12px;
+            background: rgba(6, 214, 160, 0.05);
+            border-radius: 16px;
+        }
+
+        .summary-item .value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--success);
+            line-height: 1;
+        }
+
+        .summary-item .label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        .feedback-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(13, 13, 20, 0.92);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(15px);
+        }
+
+        .feedback-overlay.show {
+            display: flex;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .feedback-modal {
+            background: linear-gradient(145deg, rgba(22, 33, 62, 0.95), rgba(13, 13, 20, 0.98));
+            border-radius: 32px;
+            padding: 50px 40px;
+            text-align: center;
+            max-width: 420px;
+            border: 1px solid rgba(255, 107, 53, 0.3);
+            animation: scaleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feedback-modal::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255, 107, 53, 0.08) 0%, transparent 60%);
+            animation: rotate 20s linear infinite;
+        }
+
+        .feedback-emoji {
+            font-size: 4.5rem;
+            margin-bottom: 24px;
+            animation: bounce 1.2s ease-in-out infinite;
+            position: relative;
+            z-index: 1;
+        }
+
+        .feedback-text {
+            font-size: 1.1rem;
+            font-weight: 400;
+            margin-bottom: 12px;
+            color: rgba(255, 255, 255, 0.9);
+            font-family: 'Noto Serif SC', serif;
+            line-height: 1.8;
+            position: relative;
+            z-index: 1;
+            padding: 0 10px;
+        }
+
+        .feedback-source {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+            font-style: italic;
+        }
+
+        .close-feedback {
+            margin-top: 28px;
+            background: transparent;
+            border: 1px solid rgba(255, 107, 53, 0.5);
+            color: var(--primary);
+            font-family: 'Noto Serif SC', serif;
+            font-size: 0.95rem;
+            font-weight: 500;
+            padding: 12px 36px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        .close-feedback:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            animation: particleFall 1.2s ease-out forwards;
+        }
+
+        .data-status {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            color: #0f0;
+            font-family: monospace;
+            z-index: 100;
+            border: 1px solid rgba(0, 255, 0, 0.2);
+        }
+
+        .data-status.error { color: #f00; border-color: rgba(255, 0, 0, 0.2); }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.85); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes checkPop {
+            0% { transform: scale(0.6); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes flameFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-4px) rotate(8deg); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes particleFall {
+            0% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+            100% { opacity: 0; transform: translateY(180px) rotate(720deg) scale(0); }
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 24px 16px; }
+            .header h1 { font-size: 2.2rem; }
+            .time-display .time { font-size: 2rem; }
+            .stats-bar { grid-template-columns: 1fr; gap: 12px; }
+            .stat-card { padding: 20px 16px; }
+            .stat-card .value { font-size: 2.2rem; }
+            .calendar-section { padding: 20px 14px; }
+            .calendar-day { font-size: 0.8rem; border-radius: 10px; }
+            .checkin-btn { font-size: 1.1rem; padding: 16px 40px; }
+            .weekly-stats { padding: 20px; }
+            .stats-summary { grid-template-columns: 1fr; }
+            .feedback-modal { padding: 40px 28px; margin: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>FITNESS TRACKER</h1>
+            <div class="subtitle">锲而不舍 · 金石可镂</div>
+        </div>
+
+        <div class="time-display">
+            <div class="date" id="currentDate">2024年1月1日 星期一</div>
+            <div class="time" id="currentTime">00:00<span class="seconds">:00</span></div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="value" id="totalDays">0</div>
+                <div class="label">总打卡天数</div>
+            </div>
+            <div class="stat-card">
+                <div class="value" id="currentStreak">0</div>
+                <div class="label">连续打卡</div>
+            </div>
+            <div class="stat-card">
+                <div class="value" id="maxStreak">0</div>
+                <div class="label">最长连续</div>
+            </div>
+        </div>
+
+        <div class="calendar-section">
+            <div class="calendar-header">
+                <h2 id="monthTitle">2024年1月</h2>
+                <div class="month-nav">
+                    <button onclick="prevMonth()">◀</button>
+                    <button onclick="nextMonth()">▶</button>
+                </div>
+            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
+
+        <div class="checkin-section">
+            <button class="checkin-btn" id="checkinBtn" onclick="doCheckin()">
+                今日打卡
+            </button>
+        </div>
+
+        <div class="weekly-stats">
+            <h3>本周统计 <span class="en">WEEKLY PROGRESS</span></h3>
+            <div class="week-progress" id="weekProgress"></div>
+            <div class="stats-summary">
+                <div class="summary-item">
+                    <div class="value" id="weekDays">0</div>
+                    <div class="label">本周打卡天数</div>
+                </div>
+                <div class="summary-item">
+                    <div class="value" id="weekRate">0%</div>
+                    <div class="label">完成率</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="feedback-overlay" id="feedbackOverlay" onclick="closeFeedback(event)">
+        <div class="feedback-modal" onclick="event.stopPropagation()">
+            <div class="feedback-emoji" id="feedbackEmoji">💪</div>
+            <div class="feedback-text" id="feedbackText">古诗词句</div>
+            <div class="feedback-source" id="feedbackSource">出处</div>
+            <button class="close-feedback" onclick="closeFeedback()">收到</button>
+        </div>
+    </div>
+
+    <div class="data-status" id="dataStatus">数据状态：初始化中...</div>
+
+    <script>
+        // ============ 配置 ============
+        const STORAGE_KEY = 'FITNESS_TRACKER_V4';
+        
+        // ============ 全局状态 ============
+        let appData = {
+            days: {},
+            usedQuotes: [],
+            version: 4
+        };
+        let viewYear, viewMonth;
+        let storageAvailable = false;
+
+        // ============ 中国古代励志诗句 ============
+        const ancientQuotes = [
+            { emoji: '🔥', text: '千淘万漉虽辛苦，吹尽狂沙始到金', source: '— 刘禹锡《浪淘沙》' },
+            { emoji: '💪', text: '锲而不舍，金石可镂', source: '— 荀子《劝学》' },
+            { emoji: '🏆', text: '宝剑锋从磨砺出，梅花香自苦寒来', source: '— 《警世贤文》' },
+            { emoji: '⚡', text: '天行健，君子以自强不息', source: '— 《周易》' },
+            { emoji: '🎯', text: '长风破浪会有时，直挂云帆济沧海', source: '— 李白《行路难》' },
+            { emoji: '🌟', text: '会当凌绝顶，一览众山小', source: '— 杜甫《望岳》' },
+            { emoji: '🚀', text: '大鹏一日同风起，扶摇直上九万里', source: '— 李白《上李邕》' },
+            { emoji: '💎', text: '玉经琢磨多成器，剑拔沉埋便倚天', source: '— 王仁裕《示诸门生》' },
+            { emoji: '🏔️', text: '不经一番寒彻骨，怎得梅花扑鼻香', source: '— 黄櫄《上堂开示颂》' },
+            { emoji: '⭐', text: '路漫漫其修远兮，吾将上下而求索', source: '— 屈原《离骚》' },
+            { emoji: '🌊', text: '乘风破浪会有时，直挂云帆济沧海', source: '— 李白《行路难》' },
+            { emoji: '🦅', text: '鹰击长空，鱼翔浅底，万类霜天竞自由', source: '— 毛泽东《沁园春·长沙》' },
+            { emoji: '🌸', text: '沉舟侧畔千帆过，病树前头万木春', source: '— 刘禹锡《酬乐天扬州初逢席上见赠》' },
+            { emoji: '🎯', text: '老骥伏枥，志在千里', source: '— 曹操《龟虽寿》' },
+            { emoji: '🌅', text: '日出江花红胜火，春来江水绿如蓝', source: '— 白居易《忆江南》' },
+            { emoji: '💪', text: '天生我材必有用，千金散尽还复来', source: '— 李白《将进酒》' },
+            { emoji: '🔥', text: '老当益壮，宁移白首之心？穷且益坚，不坠青云之志', source: '— 王勃《滕王阁序》' },
+            { emoji: '⭐', text: '星垂平野阔，月涌大江流', source: '— 杜甫《旅夜书怀》' },
+            { emoji: '🏔️', text: '咬定青山不放松，立根原在破岩中', source: '— 郑燮《竹石》' },
+            { emoji: '🌊', text: '行到水穷处，坐看云起时', source: '— 王维《终南别业》' }
+        ];
+
+        // ============ 时间工具 ============
+        function getBeijingDate() {
+            const now = new Date();
+            const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+            const beijing = new Date(utc + (8 * 3600000));
+            return beijing;
+        }
+
+        function formatDateKey(year, month, day) {
+            return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        }
+
+        // ============ 存储系统（多重备份）============
+        function checkStorage() {
+            try {
+                const test = '__storage_test__';
+                localStorage.setItem(test, test);
+                localStorage.removeItem(test);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function saveData() {
+            const status = document.getElementById('dataStatus');
+            
+            try {
+                // 方式1: localStorage
+                if (storageAvailable) {
+                    const json = JSON.stringify(appData);
+                    localStorage.setItem(STORAGE_KEY, json);
+                    
+                    // 立即验证
+                    const verify = localStorage.getItem(STORAGE_KEY);
+                    if (verify === json) {
+                        console.log('✅ localStorage 保存成功');
+                    } else {
+                        console.error('❌ localStorage 验证失败');
+                    }
+                }
+                
+                // 方式2: 同时保存到 sessionStorage（作为备份）
+                sessionStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+                
+                // 方式3: 保存到 cookie（最后手段）
+                const cookieData = encodeURIComponent(JSON.stringify(appData.days));
+                const maxKeys = Object.keys(appData.days).length;
+                document.cookie = `${STORAGE_KEY}_DAYS=${cookieData};max-age=${365 * 24 * 3600};path=/`;
+                
+                // 更新状态显示
+                status.textContent = `数据已保存 | localStorage: ${storageAvailable ? '✓' : '✗'} | 打卡天数: ${maxKeys}`;
+                status.classList.remove('error');
+                
+                console.log('📊 保存完成:', {
+                    localStorage: storageAvailable,
+                    days: Object.keys(appData.days).length,
+                    usedQuotes: appData.usedQuotes.length
+                });
+                
+                return true;
+            } catch (e) {
+                console.error('❌ 保存失败:', e);
+                status.textContent = '数据保存失败: ' + e.message;
+                status.classList.add('error');
+                return false;
+            }
+        }
+
+        function loadData() {
+            const status = document.getElementById('dataStatus');
+            console.log('🔄 开始加载数据...');
+            
+            // 检查 localStorage 可用性
+            storageAvailable = checkStorage();
+            console.log('📦 localStorage 可用:', storageAvailable);
+            
+            let loaded = false;
+            
+            // 尝试方式1: localStorage
+            if (storageAvailable) {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        if (parsed && parsed.days) {
+                            appData = parsed;
+                            loaded = true;
+                            console.log('✅ 从 localStorage 加载成功:', Object.keys(appData.days).length, '天');
+                        }
+                    }
+                } catch (e) {
+                    console.error('❌ localStorage 读取错误:', e);
+                }
+            }
+            
+            // 尝试方式2: sessionStorage
+            if (!loaded) {
+                try {
+                    const sessionData = sessionStorage.getItem(STORAGE_KEY);
+                    if (sessionData) {
+                        const parsed = JSON.parse(sessionData);
+                        if (parsed && parsed.days) {
+                            appData = parsed;
+                            loaded = true;
+                            console.log('✅ 从 sessionStorage 加载成功');
+                        }
+                    }
+                } catch (e) {
+                    console.error('❌ sessionStorage 读取错误:', e);
+                }
+            }
+            
+            // 尝试方式3: Cookie
+            if (!loaded) {
+                try {
+                    const cookies = document.cookie.split(';');
+                    for (let cookie of cookies) {
+                        if (cookie.trim().startsWith(STORAGE_KEY + '_DAYS=')) {
+                            const data = decodeURIComponent(cookie.split('=')[1]);
+                            const days = JSON.parse(data);
+                            appData.days = days;
+                            appData.usedQuotes = [];
+                            loaded = true;
+                            console.log('✅ 从 Cookie 加载成功');
+                            break;
+                        }
+                    }
+                } catch (e) {
+                    console.error('❌ Cookie 读取错误:', e);
+                }
+            }
+            
+            // 确保数据结构完整
+            if (!appData.days) appData.days = {};
+            if (!appData.usedQuotes) appData.usedQuotes = [];
+            if (!appData.version) appData.version = 4;
+            
+            const dayCount = Object.keys(appData.days).length;
+            status.textContent = `数据加载${loaded ? '成功' : '完成'} | localStorage: ${storageAvailable ? '✓' : '✗'} | 打卡天数: ${dayCount}`;
+            
+            console.log('📊 加载完成:', appData);
+            return loaded;
+        }
+
+        // ============ 检查是否已打卡 ============
+        function isChecked(year, month, day) {
+            const key = formatDateKey(year, month, day);
+            return appData.days[key] === true;
+        }
+
+        // ============ 获取未使用的诗句 ============
+        function getUniqueQuote() {
+            if (appData.usedQuotes.length >= ancientQuotes.length) {
+                appData.usedQuotes = [];
+            }
+            
+            let index;
+            do {
+                index = Math.floor(Math.random() * ancientQuotes.length);
+            } while (appData.usedQuotes.includes(index));
+            
+            appData.usedQuotes.push(index);
+            return ancientQuotes[index];
+        }
+
+        // ============ 执行打卡 ============
+        function doCheckin() {
+            const beijingNow = getBeijingDate();
+            const key = formatDateKey(beijingNow.getFullYear(), beijingNow.getMonth(), beijingNow.getDate());
+            
+            console.log('📝 打卡:', key);
+            
+            if (appData.days[key]) {
+                console.log('⚠️ 今天已打卡');
+                return;
+            }
+            
+            appData.days[key] = true;
+            
+            const quote = getUniqueQuote();
+            
+            // 保存数据
+            saveData();
+            
+            // 显示反馈
+            showFeedback(quote);
+            createParticles();
+            
+            // 更新UI
+            setTimeout(() => {
+                renderCalendar();
+                updateStats();
+                updateWeeklyStats();
+                updateButton();
+            }, 100);
+        }
+
+        // ============ 更新按钮状态 ============
+        function updateButton() {
+            const beijingNow = getBeijingDate();
+            const key = formatDateKey(beijingNow.getFullYear(), beijingNow.getMonth(), beijingNow.getDate());
+            const btn = document.getElementById('checkinBtn');
+            
+            if (appData.days[key]) {
+                btn.textContent = '今日已打卡 ✓';
+                btn.classList.add('checked-today');
+            } else {
+                btn.textContent = '今日打卡';
+                btn.classList.remove('checked-today');
+            }
+        }
+
+        // ============ 显示反馈 ============
+        function showFeedback(quote) {
+            document.getElementById('feedbackEmoji').textContent = quote.emoji;
+            document.getElementById('feedbackText').textContent = quote.text;
+            document.getElementById('feedbackSource').textContent = quote.source;
+            document.getElementById('feedbackOverlay').classList.add('show');
+        }
+
+        function closeFeedback(event) {
+            if (!event || event.target === document.getElementById('feedbackOverlay')) {
+                document.getElementById('feedbackOverlay').classList.remove('show');
+            }
+        }
+
+        // ============ 粒子效果 ============
+        function createParticles() {
+            const emojis = ['🔥', '💪', '⭐', '✨', '🎉', '💥', '🌟', '💫'];
+            for (let i = 0; i < 25; i++) {
+                setTimeout(() => {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    particle.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    particle.style.left = Math.random() * window.innerWidth + 'px';
+                    particle.style.top = Math.random() * window.innerHeight * 0.6 + 'px';
+                    particle.style.fontSize = (Math.random() * 24 + 18) + 'px';
+                    document.body.appendChild(particle);
+                    setTimeout(() => particle.remove(), 1200);
+                }, i * 40);
+            }
+        }
+
+        // ============ 更新时间显示 ============
+        function updateTimeDisplay() {
+            const beijingNow = getBeijingDate();
+            const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+            
+            const year = beijingNow.getFullYear();
+            const month = beijingNow.getMonth() + 1;
+            const day = beijingNow.getDate();
+            const weekday = weekdays[beijingNow.getDay()];
+            
+            const hours = String(beijingNow.getHours()).padStart(2, '0');
+            const minutes = String(beijingNow.getMinutes()).padStart(2, '0');
+            const seconds = String(beijingNow.getSeconds()).padStart(2, '0');
+            
+            document.getElementById('currentDate').textContent = `${year}年${month}月${day}日 星期${weekday}`;
+            document.getElementById('currentTime').innerHTML = `${hours}:${minutes}<span class="seconds">:${seconds}</span>`;
+        }
+
+        // ============ 渲染日历 ============
+        function renderCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+            
+            document.getElementById('monthTitle').textContent = `${viewYear}年${viewMonth + 1}月`;
+            
+            grid.innerHTML = '';
+            
+            weekdays.forEach(day => {
+                const el = document.createElement('div');
+                el.className = 'calendar-weekday';
+                el.textContent = day;
+                grid.appendChild(el);
+            });
+            
+            const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+            const totalDays = new Date(viewYear, viewMonth + 1, 0).getDate();
+            const prevMonthDays = new Date(viewYear, viewMonth, 0).getDate();
+            
+            const beijingNow = getBeijingDate();
+            const todayYear = beijingNow.getFullYear();
+            const todayMonth = beijingNow.getMonth();
+            const todayDate = beijingNow.getDate();
+            
+            for (let i = firstDay - 1; i >= 0; i--) {
+                const el = document.createElement('div');
+                el.className = 'calendar-day other-month';
+                el.textContent = prevMonthDays - i;
+                grid.appendChild(el);
+            }
+            
+            for (let day = 1; day <= totalDays; day++) {
+                const el = document.createElement('div');
+                el.className = 'calendar-day';
+                el.textContent = day;
+                
+                if (viewYear === todayYear && viewMonth === todayMonth && day === todayDate) {
+                    el.classList.add('today');
+                }
+                
+                if (isChecked(viewYear, viewMonth, day)) {
+                    el.classList.add('checked');
+                }
+                
+                grid.appendChild(el);
+            }
+            
+            const remainingCells = 42 - (firstDay + totalDays);
+            for (let i = 1; i <= remainingCells; i++) {
+                const el = document.createElement('div');
+                el.className = 'calendar-day other-month';
+                el.textContent = i;
+                grid.appendChild(el);
+            }
+        }
+
+        function prevMonth() {
+            viewMonth--;
+            if (viewMonth < 0) {
+                viewMonth = 11;
+                viewYear--;
+            }
+            renderCalendar();
+        }
+
+        function nextMonth() {
+            viewMonth++;
+            if (viewMonth > 11) {
+                viewMonth = 0;
+                viewYear++;
+            }
+            renderCalendar();
+        }
+
+        // ============ 更新统计 ============
+        function updateStats() {
+            const keys = Object.keys(appData.days).filter(k => appData.days[k] === true);
+            const totalDays = keys.length;
+            
+            keys.sort();
+            
+            let currentStreak = 0;
+            let maxStreak = 0;
+            
+            if (keys.length > 0) {
+                const beijingNow = getBeijingDate();
+                let checkDate = new Date(beijingNow.getFullYear(), beijingNow.getMonth(), beijingNow.getDate());
+                
+                while (true) {
+                    const key = formatDateKey(checkDate.getFullYear(), checkDate.getMonth(), checkDate.getDate());
+                    if (appData.days[key] === true) {
+                        currentStreak++;
+                        checkDate.setDate(checkDate.getDate() - 1);
+                    } else {
+                        break;
+                    }
+                }
+                
+                let tempStreak = 0;
+                let lastDateStr = null;
+                
+                keys.forEach(key => {
+                    if (lastDateStr) {
+                        const lastParts = lastDateStr.split('-');
+                        const currParts = key.split('-');
+                        const lastDate = new Date(parseInt(lastParts[0]), parseInt(lastParts[1]) - 1, parseInt(lastParts[2]));
+                        const currDate = new Date(parseInt(currParts[0]), parseInt(currParts[1]) - 1, parseInt(currParts[2]));
+                        const diffDays = Math.round((currDate - lastDate) / (1000 * 60 * 60 * 24));
+                        
+                        if (diffDays === 1) {
+                            tempStreak++;
+                        } else {
+                            tempStreak = 1;
+                        }
+                    } else {
+                        tempStreak = 1;
+                    }
+                    
+                    maxStreak = Math.max(maxStreak, tempStreak);
+                    lastDateStr = key;
+                });
+            }
+            
+            document.getElementById('totalDays').textContent = totalDays;
+            document.getElementById('currentStreak').textContent = currentStreak;
+            document.getElementById('maxStreak').textContent = maxStreak;
+        }
+
+        // ============ 更新周统计 ============
+        function updateWeeklyStats() {
+            const container = document.getElementById('weekProgress');
+            container.innerHTML = '';
+            
+            const beijingNow = getBeijingDate();
+            const dayOfWeek = beijingNow.getDay();
+            const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+            
+            const startOfWeek = new Date(beijingNow.getFullYear(), beijingNow.getMonth(), beijingNow.getDate());
+            startOfWeek.setDate(startOfWeek.getDate() - dayOfWeek);
+            
+            let weekChecked = 0;
+            
+            weekdays.forEach((label, index) => {
+                const date = new Date(startOfWeek);
+                date.setDate(startOfWeek.getDate() + index);
+                
+                const key = formatDateKey(date.getFullYear(), date.getMonth(), date.getDate());
+                const isCheckedDay = appData.days[key] === true;
+                const isToday = date.getDate() === beijingNow.getDate() && 
+                                date.getMonth() === beijingNow.getMonth() && 
+                                date.getFullYear() === beijingNow.getFullYear();
+                
+                if (isCheckedDay) weekChecked++;
+                
+                const dayEl = document.createElement('div');
+                dayEl.className = `day-progress ${isCheckedDay ? 'active' : ''}`;
+                
+                const barContainer = document.createElement('div');
+                barContainer.className = 'bar-container';
+                
+                const barFill = document.createElement('div');
+                barFill.className = 'bar-fill';
+                barFill.style.height = isCheckedDay ? '100%' : '0%';
+                
+                barContainer.appendChild(barFill);
+                
+                const labelEl = document.createElement('div');
+                labelEl.className = 'day-label';
+                labelEl.textContent = label + (isToday ? '(今)' : '');
+                
+                dayEl.appendChild(barContainer);
+                dayEl.appendChild(labelEl);
+                container.appendChild(dayEl);
+            });
+            
+            const daysPassed = dayOfWeek + 1;
+            const weekRate = Math.round((weekChecked / daysPassed) * 100);
+            
+            document.getElementById('weekDays').textContent = weekChecked;
+            document.getElementById('weekRate').textContent = weekRate + '%';
+        }
+
+        // ============ 初始化 ============
+        function init() {
+            console.log('🚀 应用启动...');
+            console.log('🌐 当前 URL:', window.location.href);
+            console.log('📱 User Agent:', navigator.userAgent);
+            
+            // 注册 Service Worker
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('✅ Service Worker 注册成功'))
+                    .catch(err => console.log('⚠️ Service Worker 注册失败:', err));
+            }
+            
+            // 加载数据
+            loadData();
+            
+            // 设置初始视图
+            const beijingNow = getBeijingDate();
+            viewYear = beijingNow.getFullYear();
+            viewMonth = beijingNow.getMonth();
+            
+            // 更新时间
+            updateTimeDisplay();
+            setInterval(updateTimeDisplay, 1000);
+            
+            // 渲染UI
+            renderCalendar();
+            updateStats();
+            updateWeeklyStats();
+            updateButton();
+            
+            console.log('✅ 初始化完成');
+            console.log('📊 当前数据:', appData);
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+        
+        // 页面卸载前保存数据
+        window.addEventListener('beforeunload', function() {
+            console.log('💾 页面卸载前保存数据...');
+            saveData();
+        });
+        
+        // 页面显示时重新加载（处理浏览器前进/后退）
+        window.addEventListener('pageshow', function(event) {
+            if (event.persisted) {
+                console.log('📄 页面从缓存恢复，重新加载数据');
+                loadData();
+                renderCalendar();
+                updateStats();
+                updateWeeklyStats();
+                updateButton();
+            }
+        });
+    </script>
+</body>
+</html>

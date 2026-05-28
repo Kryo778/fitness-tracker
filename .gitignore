@@ -1,0 +1,10 @@
+node_modules/
+android/.gradle/
+android/app/build/
+android/build/
+.gradle/
+*.iml
+.DS_Store
+Thumbs.db
+*.apk
+*.aab

@@ -1,0 +1,19 @@
+{
+  "name": "fitness-tracker",
+  "displayName": "健身打卡",
+  "version": "1.0.0",
+  "description": "健身打卡记录应用 - 记录每一天的坚持",
+  "main": "index.js",
+  "scripts": {
+    "build": "cordova build android"
+  },
+  "keywords": [
+    "fitness",
+    "tracker",
+    "health"
+  ],
+  "author": "QClaw",
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {}
+}
